@@ -44,11 +44,12 @@ public class Response<T> {
         return of(SUCCESS_CODE, message, data);
     }
 
-    public static <T> Response<T> fail(String code, String message) {
+    // 应当禁止业务代码中手动调用该方法
+    static <T> Response<T> fail(String code, String message) {
         return of(code, message, null);
     }
 
-    public static <T> Response<T> of(String code, String message, T data) {
+    static <T> Response<T> of(String code, String message, T data) {
         Response<T> response = new Response<>();
         response.setCode(code);
         response.setMessage(message);
