@@ -37,7 +37,7 @@ public class GlobalExceptionHandler {
     public Response<Void> handleBizException(BizException e) {
         String code = errorCodeResolver.resolve(e.getErrorCode());
         log.warn("业务异常: code={}, message={}", code, e.getMessage());
-        return Response.fail(code, e.getMessage());
+        return fail(code, e.getMessage());
     }
 
     /**
@@ -81,7 +81,7 @@ public class GlobalExceptionHandler {
     public Response<Void> handleMethodNotSupported(HttpRequestMethodNotSupportedException e) {
         String code = errorCodeResolver.resolve(CommonErrorCode.METHOD_NOT_ALLOWED);
         log.warn("请求方法不支持: {}", e.getMethod());
-        return Response.fail(code, CommonErrorCode.METHOD_NOT_ALLOWED.getMessage());
+        return fail(code, CommonErrorCode.METHOD_NOT_ALLOWED.getMessage());
     }
 
     /**
@@ -91,7 +91,7 @@ public class GlobalExceptionHandler {
     public Response<Void> handleNoResourceFound(NoResourceFoundException e) {
         String code = errorCodeResolver.resolve(CommonErrorCode.NOT_FOUND);
         log.warn("请求资源不存在: {}", e.getResourcePath());
-        return Response.fail(code, CommonErrorCode.NOT_FOUND.getMessage());
+        return fail(code, CommonErrorCode.NOT_FOUND.getMessage());
     }
 
     /**
@@ -101,17 +101,25 @@ public class GlobalExceptionHandler {
     public Response<Void> handleException(Exception e) {
         String code = errorCodeResolver.resolve(CommonErrorCode.INTERNAL_ERROR);
         log.error("未预期异常: code={}", code, e);
-        return Response.fail(code, CommonErrorCode.INTERNAL_ERROR.getMessage());
+        return fail(code, CommonErrorCode.INTERNAL_ERROR.getMessage());
     }
 
     private Response<Void> validationFailure(String detail) {
         String code = errorCodeResolver.resolve(CommonErrorCode.PARAM_VALIDATION_FAILED);
         String message = StringUtils.hasText(detail) ? detail : CommonErrorCode.PARAM_VALIDATION_FAILED.getMessage();
         log.warn("参数校验失败: {}", message);
-        return Response.fail(code, message);
+        return fail(code, message);
     }
 
     private String formatFieldError(FieldError error) {
         return error.getField() + ": " + error.getDefaultMessage();
+    }
+
+
+    private Response<Void> fail(String code, String message) {
+        Response<Void> r = new Response<>();
+        r.setCode(code);   // 前缀只在这里拼一次
+        r.setMessage(message);
+        return r;
     }
 }
