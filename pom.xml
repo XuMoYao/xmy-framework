@@ -29,6 +29,7 @@
         <maven-surefire-plugin.version>3.5.3</maven-surefire-plugin.version>
 
         <aliyun-dm.version>1.0.45</aliyun-dm.version>
+        <swagger-annotations.version>1.6.11</swagger-annotations.version>
     </properties>
 
     <dependencyManagement>
@@ -52,6 +53,12 @@
                 <groupId>com.aliyun</groupId>
                 <artifactId>alibabacloud-dm20151123</artifactId>
                 <version>${aliyun-dm.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>io.swagger</groupId>
+                <artifactId>swagger-annotations</artifactId>
+                <version>${swagger-annotations.version}</version>
             </dependency>
         </dependencies>
     </dependencyManagement>
