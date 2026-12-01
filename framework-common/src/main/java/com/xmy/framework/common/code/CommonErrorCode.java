@@ -43,11 +43,4 @@ public enum CommonErrorCode implements ErrorCode {
     private final String code;
 
     private final String message;
-
-    public static final String PREFIX = "COMMON";
-
-    @Override
-    public String getPrefix() {
-        return PREFIX;
-    }
 }
