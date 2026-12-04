@@ -24,9 +24,4 @@ public interface ErrorCode {
     String getCode();
 
     String getMessage();
-
-    /** 固定前缀；返回 null 表示使用当前服务配置的缩写 */
-    default String getPrefix() {
-        return null;
-    }
 }
