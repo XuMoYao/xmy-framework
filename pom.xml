@@ -34,6 +34,8 @@
         <spring-cloud.version>2025.1.4</spring-cloud.version>
         <spring-cloud-alibaba.version>2025.1.0.0</spring-cloud-alibaba.version>
 
+        <mybatis-plus.version>3.5.9</mybatis-plus.version>
+
 
         <com.xmy.notify.notify-api.version>1.0.0-SNAPSHOT</com.xmy.notify.notify-api.version>
     </properties>
@@ -87,6 +89,12 @@
                 <groupId>com.xmy.notify</groupId>
                 <artifactId>notify-api</artifactId>
                 <version>${com.xmy.notify.notify-api.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>com.baomidou</groupId>
+                <artifactId>mybatis-plus-spring-boot3-starter</artifactId>
+                <version>${mybatis-plus.version}</version>
             </dependency>
 
         </dependencies>
