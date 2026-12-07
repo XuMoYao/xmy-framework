@@ -34,7 +34,7 @@
         <spring-cloud.version>2025.1.4</spring-cloud.version>
         <spring-cloud-alibaba.version>2025.1.0.0</spring-cloud-alibaba.version>
 
-        <mybatis-plus.version>3.5.9</mybatis-plus.version>
+        <mybatis-plus.version>3.5.18.1</mybatis-plus.version>
 
 
         <com.xmy.notify.notify-api.version>1.0.0-SNAPSHOT</com.xmy.notify.notify-api.version>
