@@ -45,14 +45,14 @@ class ValuePoolGlobalExceptionHandlerTest {
         @NotBlank(message = "订单号不能为空")
         private String orderNo;
 
-        @ValuePool(value = "1,2", message = "订单状态不合法")
+        @ValuePool(value = "已创建:1,已支付:2", message = "订单状态不合法")
         private Integer status;
     }
 
     @Data
     static class DefaultMsgReq {
-        @ValuePool("1,2")
-        private Integer status;
+        @ValuePool("阳历:S,阴历:L")
+        private String birthdayType;
     }
 
     @Validated
@@ -80,7 +80,7 @@ class ValuePoolGlobalExceptionHandlerTest {
         }
 
         @GetMapping("/param")
-        public Response<Void> param(@RequestParam @ValuePool("1,2") Integer status) {
+        public Response<Void> param(@RequestParam @ValuePool("阳历:S,阴历:L") String birthdayType) {
             return Response.success();
         }
 
@@ -105,18 +105,18 @@ class ValuePoolGlobalExceptionHandlerTest {
     void shouldHandleRequestBodyDefaultMessageFailure() throws Exception {
         mockMvc.perform(post("/test/value-pool/body-default")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"status\":9}"))
+                        .content("{\"birthdayType\":\"X\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.code").value("TEST.0422"))
-                .andExpect(jsonPath("$.message").value("status: 参数值不在可选范围内，可选值: [1, 2]"));
+                .andExpect(jsonPath("$.message").value("birthdayType: 参数值不在可选范围内，可选值: [S(阳历), L(阴历)]"));
     }
 
     @Test
     void shouldHandleControllerMethodParamValidationFailure() throws Exception {
-        mockMvc.perform(get("/test/value-pool/param").param("status", "9"))
+        mockMvc.perform(get("/test/value-pool/param").param("birthdayType", "X"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.code").value("TEST.0422"))
-                .andExpect(jsonPath("$.message").value("参数值不在可选范围内，可选值: [1, 2]"));
+                .andExpect(jsonPath("$.message").value("参数值不在可选范围内，可选值: [S(阳历), L(阴历)]"));
     }
 
     @Test
@@ -135,7 +135,7 @@ class ValuePoolGlobalExceptionHandlerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.code").value("0"));
 
-        mockMvc.perform(get("/test/value-pool/param").param("status", "2"))
+        mockMvc.perform(get("/test/value-pool/param").param("birthdayType", "L"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.code").value("0"));
     }

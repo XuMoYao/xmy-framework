@@ -6,7 +6,8 @@ import org.springframework.util.StringUtils;
 
 import java.util.Collection;
 import java.util.Collections;
-import java.util.LinkedHashSet;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -24,8 +25,9 @@ public class ValuePoolValidator implements ConstraintValidator<ValuePool, Object
     @Override
     public void initialize(ValuePool constraintAnnotation) {
         this.customMessage = constraintAnnotation.message();
-        this.allowedValues = parseAllowedValues(constraintAnnotation.value());
-        this.defaultMessageTemplate = buildDefaultMessageTemplate(this.allowedValues);
+        Map<String, String> valueToLabel = parseValuePool(constraintAnnotation.value());
+        this.allowedValues = Collections.unmodifiableSet(valueToLabel.keySet());
+        this.defaultMessageTemplate = buildDefaultMessageTemplate(valueToLabel);
     }
 
     @Override
@@ -66,26 +68,42 @@ public class ValuePoolValidator implements ConstraintValidator<ValuePool, Object
         return allowedValues.contains(text);
     }
 
-    private static Set<String> parseAllowedValues(String raw) {
+    private static Map<String, String> parseValuePool(String raw) {
         if (!StringUtils.hasText(raw)) {
             throw new IllegalArgumentException("@ValuePool 的可选值不能为空");
         }
 
-        Set<String> values = new LinkedHashSet<>();
+        Map<String, String> valueToLabel = new LinkedHashMap<>();
         for (String part : raw.split(",", -1)) {
             String trimmed = part.trim();
-            if (!trimmed.isEmpty()) {
-                values.add(trimmed);
+            if (trimmed.isEmpty()) {
+                continue;
+            }
+
+            int colonIndex = trimmed.indexOf(':');
+            if (colonIndex >= 0) {
+                String label = trimmed.substring(0, colonIndex).trim();
+                String val = trimmed.substring(colonIndex + 1).trim();
+                if (val.isEmpty()) {
+                    throw new IllegalArgumentException("@ValuePool 格式错误，冒号后缺少枚举值: " + trimmed);
+                }
+                valueToLabel.put(val, label);
+            } else {
+                valueToLabel.put(trimmed, "");
             }
         }
-        if (values.isEmpty()) {
+
+        if (valueToLabel.isEmpty()) {
             throw new IllegalArgumentException("@ValuePool 的可选值不能为空");
         }
-        return Collections.unmodifiableSet(values);
+        return valueToLabel;
     }
 
-    private static String buildDefaultMessageTemplate(Set<String> allowedValues) {
-        String display = allowedValues.stream()
+    private static String buildDefaultMessageTemplate(Map<String, String> valueToLabel) {
+        String display = valueToLabel.entrySet().stream()
+                .map(entry -> StringUtils.hasText(entry.getValue())
+                        ? entry.getKey() + "(" + entry.getValue() + ")"
+                        : entry.getKey())
                 .collect(Collectors.joining(", ", "[", "]"));
         return escapeMessageTemplate("参数值不在可选范围内，可选值: " + display);
     }

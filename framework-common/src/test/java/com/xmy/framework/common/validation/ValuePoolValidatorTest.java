@@ -40,13 +40,16 @@ class ValuePoolValidatorTest {
         @ValuePool("MALE,FEMALE")
         String gender;
 
-        @ValuePool(value = "0, 1, 2", message = "状态不合法")
+        @ValuePool(value = "待支付:0, 已支付:1, 已取消:2", message = "状态不合法")
         Integer status;
+
+        @ValuePool("阳历:S,阴历:L")
+        String birthdayType;
 
         @ValuePool("100,200")
         Long longCode;
 
-        @ValuePool("MALE,FEMALE")
+        @ValuePool("男:MALE,女:FEMALE")
         Gender enumGender;
     }
 
@@ -54,11 +57,11 @@ class ValuePoolValidatorTest {
         @ValuePool("A,B")
         List<String> tags;
 
-        List<@ValuePool(value = "alipay,wechat", message = "渠道无效") String> channels;
+        List<@ValuePool(value = "支付宝:alipay,微信:wechat", message = "渠道无效") String> channels;
     }
 
     static class SpecialCharReq {
-        @ValuePool("{a},$100")
+        @ValuePool("模板:{a},金额:$100")
         String val;
     }
 
@@ -67,11 +70,17 @@ class ValuePoolValidatorTest {
         String val;
     }
 
+    static class MissingValueAfterColonReq {
+        @ValuePool("阳历:")
+        String val;
+    }
+
     @Test
-    void shouldAllowNullAndValidValuesAcrossTypes() {
+    void shouldAllowNullAndValidValuesAcrossFormats() {
         BasicReq req = new BasicReq();
         req.gender = null;
         req.status = 1;
+        req.birthdayType = "S";
         req.longCode = 200L;
         req.enumGender = Gender.MALE;
 
@@ -83,18 +92,20 @@ class ValuePoolValidatorTest {
         BasicReq req = new BasicReq();
         req.gender = "UNKNOWN";
         req.status = 9;
+        req.birthdayType = "阳历"; // 仅允许冒号后的枚举值 S / L，不允许中文注释本身
         req.longCode = 300L;
         req.enumGender = Gender.OTHER;
 
         Set<ConstraintViolation<BasicReq>> violations = validator.validate(req);
-        assertThat(violations).hasSize(4);
+        assertThat(violations).hasSize(5);
         assertThat(violations)
                 .extracting(v -> v.getPropertyPath().toString(), ConstraintViolation::getMessage)
                 .containsExactlyInAnyOrder(
                         Tuple.tuple("gender", "参数值不在可选范围内，可选值: [MALE, FEMALE]"),
                         Tuple.tuple("status", "状态不合法"),
+                        Tuple.tuple("birthdayType", "参数值不在可选范围内，可选值: [S(阳历), L(阴历)]"),
                         Tuple.tuple("longCode", "参数值不在可选范围内，可选值: [100, 200]"),
-                        Tuple.tuple("enumGender", "参数值不在可选范围内，可选值: [MALE, FEMALE]")
+                        Tuple.tuple("enumGender", "参数值不在可选范围内，可选值: [MALE(男), FEMALE(女)]")
                 );
     }
 
@@ -124,15 +135,19 @@ class ValuePoolValidatorTest {
         Set<ConstraintViolation<SpecialCharReq>> violations = validator.validate(req);
         assertThat(violations).hasSize(1);
         assertThat(violations.iterator().next().getMessage())
-                .isEqualTo("参数值不在可选范围内，可选值: [{a}, $100]");
+                .isEqualTo("参数值不在可选范围内，可选值: [{a}(模板), $100(金额)]");
     }
 
     @Test
-    void shouldFailFastWhenPoolDefinitionIsEmpty() {
-        EmptyPoolReq req = new EmptyPoolReq();
-        req.val = "x";
+    void shouldFailFastWhenPoolDefinitionIsInvalid() {
+        EmptyPoolReq emptyReq = new EmptyPoolReq();
+        emptyReq.val = "x";
+        assertThatThrownBy(() -> validator.validate(emptyReq))
+                .isInstanceOf(ValidationException.class);
 
-        assertThatThrownBy(() -> validator.validate(req))
+        MissingValueAfterColonReq missingValReq = new MissingValueAfterColonReq();
+        missingValReq.val = "x";
+        assertThatThrownBy(() -> validator.validate(missingValReq))
                 .isInstanceOf(ValidationException.class);
     }
 }

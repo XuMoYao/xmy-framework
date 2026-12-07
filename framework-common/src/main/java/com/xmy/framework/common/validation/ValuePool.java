@@ -12,8 +12,13 @@ import java.lang.annotation.Target;
 /**
  * 值池校验注解：校验字段或参数值是否属于指定的合法取值集合。
  *
- * <p>合法值通过 {@link #value()} 以英文逗号分隔传入（例如 {@code "1,2,3"} 或 {@code "MALE,FEMALE"}）；
- * 支持 {@code null} 值（非空校验请配合 {@code @NotNull} / {@code @NotBlank} 使用）。
+ * <p>合法值通过 {@link #value()} 以英文逗号分隔传入，支持以下两种写法（可混用）：
+ * <ul>
+ *     <li>纯枚举值：{@code @ValuePool("1,2,3")} 或 {@code @ValuePool("S,L")}</li>
+ *     <li>中文注释 + 英文冒号 + 枚举值：{@code @ValuePool("阳历:S,阴历:L")} 或 {@code @ValuePool("待支付:0,已支付:1")}</li>
+ * </ul>
+ *
+ * <p>支持 {@code null} 值（非空校验请配合 {@code @NotNull} / {@code @NotBlank} 使用）。
  */
 @Documented
 @Constraint(validatedBy = ValuePoolValidator.class)
@@ -29,7 +34,7 @@ import java.lang.annotation.Target;
 public @interface ValuePool {
 
     /**
-     * 可选枚举值，多个值使用英文逗号分隔，例如 {@code "1,2,3"}。
+     * 可选枚举值，多个值使用英文逗号分隔，支持 {@code "枚举值"} 或 {@code "中文注释:枚举值"} 格式。
      */
     String value();
 
