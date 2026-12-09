@@ -1,1 +1,2 @@
 com.xmy.framework.common.config.CommonAutoConfiguration
+com.xmy.framework.common.config.DynamicConfigReader
