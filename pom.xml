@@ -38,6 +38,8 @@
 
 
         <com.xmy.notify.notify-api.version>1.0.0-SNAPSHOT</com.xmy.notify.notify-api.version>
+
+        <jjwt.version>0.12.6</jjwt.version>
     </properties>
 
     <dependencyManagement>
@@ -51,7 +53,7 @@
             </dependency>
             <dependency>
                 <groupId>com.xmy</groupId>
-                <artifactId>common</artifactId>
+                <artifactId>framework-common</artifactId>
                 <version>${project.version}</version>
             </dependency>
 
@@ -95,6 +97,24 @@
                 <groupId>com.baomidou</groupId>
                 <artifactId>mybatis-plus-spring-boot4-starter</artifactId>
                 <version>${mybatis-plus.version}</version>
+            </dependency>
+
+
+            <!-- ===== JWT ===== -->
+            <dependency>
+                <groupId>io.jsonwebtoken</groupId>
+                <artifactId>jjwt-api</artifactId>
+                <version>${jjwt.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.jsonwebtoken</groupId>
+                <artifactId>jjwt-impl</artifactId>
+                <version>${jjwt.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.jsonwebtoken</groupId>
+                <artifactId>jjwt-jackson</artifactId>
+                <version>${jjwt.version}</version>
             </dependency>
 
         </dependencies>
