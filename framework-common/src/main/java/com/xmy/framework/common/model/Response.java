@@ -1,5 +1,6 @@
 package com.xmy.framework.common.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.Data;
 
 /**
@@ -50,5 +51,10 @@ public class Response<T> {
         response.setMessage(message);
         response.setData(data);
         return response;
+    }
+
+    @JsonIgnore
+    public boolean isSuccess() {
+        return SUCCESS_CODE.equals(code);
     }
 }
